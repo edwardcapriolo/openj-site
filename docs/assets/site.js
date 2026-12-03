@@ -29,3 +29,26 @@ document.querySelectorAll("[data-code-tabs]").forEach((tabs) => {
     }, 1200);
   }));
 });
+
+document.querySelectorAll("[data-lightbox-open]").forEach((trigger) => {
+  const name = trigger.dataset.lightboxOpen;
+  const dialog = document.querySelector(`[data-lightbox-dialog="${name}"]`);
+  const close = dialog?.querySelector("[data-lightbox-close]");
+  if (!dialog) return;
+  const hide = () => {
+    dialog.hidden = true;
+    document.body.classList.remove("lightbox-open");
+  };
+  trigger.addEventListener("click", () => {
+    dialog.hidden = false;
+    document.body.classList.add("lightbox-open");
+    close?.focus();
+  });
+  close?.addEventListener("click", hide);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) hide();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !dialog.hidden) hide();
+  });
+});

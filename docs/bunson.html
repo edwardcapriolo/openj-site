@@ -21,6 +21,13 @@ layout: null
                 <article class="article"><p>Bunson is a fork of the <a
                         href="https://github.com/twosigma/beakerx_kernel_groovy">beakerx_kernel_groovy</a> project, we have
                 freshened up the dependencies and added more internal testing to make it easier to maintain in the future.</p>
+                    <figure class="image-preview image-preview-featured" data-lightbox="bunson3">
+                        <button type="button" class="image-preview-button" data-lightbox-open="bunson3" aria-label="View Bunson full-size screenshot">
+                            <img src="bunson3.png" alt="Bunson Scala notebook running in JupyterLab">
+                            <span class="image-preview-zoom">VIEW FULL IMAGE</span>
+                        </button>
+                        <figcaption>JupyterLab running Bunson with a Scala notebook.</figcaption>
+                    </figure>
                     <p>The Bunson kernel allows you to:</p>
                     <ul>
                         <li>Execute Groovy code interactively in a Jupyter environment</li>
@@ -44,11 +51,38 @@ layout: null
                     <p>The Bunson kernel is part of OpenJ's effort to provide practical tooling for the Java AI
                         ecosystem, enabling seamless integration between traditional JVM development and modern AI
                         capabilities.</p>
-                    <figure class="browser-capture"><img src="bunson_1.png" alt="Selecting a Groovy notebook"></figure>
-                    <figure class="browser-capture"><img src="bunson_2.png" alt="Writing some groovy code"></figure>
+                    <div class="image-gallery">
+                        <figure class="image-preview image-preview-gallery" data-lightbox="bunson1">
+                            <button type="button" class="image-preview-button" data-lightbox-open="bunson1" aria-label="View notebook selection screenshot full size">
+                                <img src="bunson_1.png" alt="Selecting a Groovy notebook">
+                                <span class="image-preview-zoom">VIEW</span>
+                            </button>
+                            <figcaption>Select a Groovy notebook.</figcaption>
+                        </figure>
+                        <figure class="image-preview image-preview-gallery" data-lightbox="bunson2">
+                            <button type="button" class="image-preview-button" data-lightbox-open="bunson2" aria-label="View Groovy code screenshot full size">
+                                <img src="bunson_2.png" alt="Writing some Groovy code">
+                                <span class="image-preview-zoom">VIEW</span>
+                            </button>
+                            <figcaption>Write and execute Groovy code.</figcaption>
+                        </figure>
+                    </div>
                 </article>
             </div>
     </main>
 </div>
+<div class="image-lightbox" data-lightbox-dialog="bunson3" hidden role="dialog" aria-modal="true" aria-label="Full-size Bunson screenshot">
+    <button type="button" class="image-lightbox-close" data-lightbox-close="bunson3" aria-label="Close full-size image">CLOSE</button>
+    <img src="bunson3.png" alt="Bunson Scala notebook running in JupyterLab">
+</div>
+<div class="image-lightbox" data-lightbox-dialog="bunson1" hidden role="dialog" aria-modal="true" aria-label="Full-size notebook selection screenshot">
+    <button type="button" class="image-lightbox-close" data-lightbox-close="bunson1" aria-label="Close full-size image">CLOSE</button>
+    <img src="bunson_1.png" alt="Selecting a Groovy notebook">
+</div>
+<div class="image-lightbox" data-lightbox-dialog="bunson2" hidden role="dialog" aria-modal="true" aria-label="Full-size Groovy code screenshot">
+    <button type="button" class="image-lightbox-close" data-lightbox-close="bunson2" aria-label="Close full-size image">CLOSE</button>
+    <img src="bunson_2.png" alt="Writing some Groovy code">
+</div>
+<script src="assets/site.js" defer></script>
 </body>
 </html>
