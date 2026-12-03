@@ -12,12 +12,11 @@ layout: null
         <div class="sidebar-foot">OPENJ / BUNSON</div>
     </aside>
     <main class="main">
-        <div class="topline"><span>OpenJ / Getting started / Bunson</span><span>Interactive Groovy with Beaker</span>
+        <div class="topline"><span>OpenJ / Getting started / Bunson</span><span>JVM languages in Jupyter</span>
         </div>
         <div class="page article-page">
-            <header class="article-head"><h1>Bunson: Interactive Groovy in Jupyter</h1>
-                <p class="lede">Interactive computing
-                    capabilities in a familiar environment.</p></header>
+            <header class="article-head"><h1>Making JVM Languages Available in Jupyter</h1>
+                <p class="lede">Bunson allows Jupyter kernels and notebooks to be written in Scala or Groovy.</p></header>
             <div class="article-layout">
                 <article class="article"><p>Bunson is a fork of the <a
                         href="https://github.com/twosigma/beakerx_kernel_groovy">beakerx_kernel_groovy</a> project, we have
@@ -33,13 +32,13 @@ layout: null
                     source is quick and easy.</p>
                     <p>To get started:</p>
                     <ol>
-                        <li>Clone the <a href="https://github.com/edwardcapriolo/beakerx_kernel_base">Bunson Base
-                            repository</a></li>
-                        <li>Run ./gradlew clean install</li>
-                        <li>Clone the <a href="https://github.com/edwardcapriolo/beakerx_kernel_groovy">Bunson Goovy
-                            repository</a></li>
-                        <li>Customize the install_and_run.sh to pick a virtual env path.</li>
-                        <li>Execute the install_and_run.sh. Which should run the build and launch your browser!</li>
+                        <li>Check out the <a href="https://github.com/edwardcapriolo/beakerx_kernel_base">base</a>,
+                            <a href="https://github.com/edwardcapriolo/beakerx_kernel_groovy">Groovy</a>, and
+                            <a href="https://github.com/edwardcapriolo/beakerx_kernel_scala">Scala</a> repositories
+                            as sibling directories.</li>
+                        <li>Go to the base repository.</li>
+                        <li>Run <code>./install-all.sh lab</code>.</li>
+                        <li>Open the browser when JupyterLab starts.</li>
                     </ol>
 
                     <p>The Bunson kernel is part of OpenJ's effort to provide practical tooling for the Java AI
