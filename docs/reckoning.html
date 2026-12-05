@@ -52,7 +52,21 @@ try (AbstractModel model = AutoModelForCausalLm
               <div class="project-card"><div class="project-meta"><span>Embeddings</span><span>02</span></div><p>Build semantic search, retrieval, and code-understanding workflows.</p></div>
               <div class="project-card"><div class="project-meta"><span>Serving</span><span>03</span></div><p>Expose familiar chat and completion endpoints for applications and tools.</p></div>
               <div class="project-card"><div class="project-meta"><span>Internals</span><span>04</span></div><p>Study tensors, quantization, caches, SIMD, and the decisions behind the runtime.</p></div>
+              <div class="project-card"><div class="project-meta"><span>KV Cache</span><span>05</span></div><p>Reuse prompt computation with block-aligned KV caching, shared disk-backed blocks, and configurable KV storage.</p></div>
             </div>
+              <h2 id="kv-cache">KV cache, in one minute</h2>
+              <p>When the same system prompt or document prefix is used repeatedly, Reckoning can persist key/value blocks and reuse them on the next request. A cache hit skips prefill work for the matching prefix while generation continues at the correct token position.</p>
+              <pre><code>KvBufferCacheSettings kv = new KvBufferCacheSettings()
+    .withPrefixCacheMode(KvBufferCacheSettings.PrefixCacheMode.SHARED_BLOCKS)
+    .withSharedPrefixDiskCacheEnabled(true)
+    .withSharedPrefixDiskCachePath(new File("/var/cache/reckoning/kv"));
+
+try (AbstractModel model = AutoModelForCausaLm.newBuilder(fetch)
+        .withKvBufferCacheSettings(kv)
+        .build()) {
+    Response response = model.generate(prompt);
+}</code></pre>
+              <p>KV cache details, storage tradeoffs, TurboQuant, disk persistence, and Spark’s full/sliding attention groups are documented in the <a href="https://github.com/edwardcapriolo/del2/blob/main/core/KVCache.md">KV cache design document ↗</a>.</p>
              <h2>Keep going</h2>
              <p>Start with <a href="embedded.html">Embedded Java</a> or try the <a href="groovy.html">Interactive Groovy</a> shell. Then explore <a href="classification.html">Classification</a>, <a href="thinking.html">Thinking</a>, and <a href="tool-calls.html">Tool Calls</a>. When you want the implementation details, read the <a href="https://github.com/edwardcapriolo/deliverance/blob/main/build.md">build guide</a> and <a href="https://github.com/edwardcapriolo/deliverance">source repository</a>.</p>
           </article>

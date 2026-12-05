@@ -1,10 +1,11 @@
 <nav class="nav" aria-label="Primary navigation">
   <a class="{% if page.name == 'index.html' %}active{% endif %}" href="index.html">Start here</a>
   <a class="{% if page.name == 'reckoning.html' %}active{% endif %}" href="reckoning.html">Reckoning</a>
-  <details class="nav-group" {% if page.name == 'supported-models.html' or page.name == 'qwen3.html' or page.name == 'nemotron-labs-diffusion.html' %}open{% endif %}>
+  <details class="nav-group" {% if page.name == 'supported-models.html' or page.name == 'qwen3.html' or page.name == 'spark.html' or page.name == 'nemotron-labs-diffusion.html' %}open{% endif %}>
     <summary>Supported models <span class="nav-toggle"></span></summary>
     <a class="nav-section-link {% if page.name == 'supported-models.html' %}active{% endif %}" href="supported-models.html">Overview</a>
     <a class="nav-child {% if page.name == 'qwen3.html' %}active{% endif %}" href="qwen3.html">Qwen3</a>
+    <a class="nav-child {% if page.name == 'spark.html' %}active{% endif %}" href="spark.html">Spark X2.6</a>
     <a class="nav-child {% if page.name == 'granite.html' %}active{% endif %}" href="granite.html">Granite</a>
     <a class="nav-child {% if page.name == 'nemotron-labs-diffusion.html' %}active{% endif %}" href="nemotron-labs-diffusion.html">Nemotron Diffusion</a>
   </details>
@@ -32,6 +33,7 @@
 
   <span class="nav-label">Reckoning Components</span>
   <a class="{% if page.name == 'jq4.html' %}active{% endif %}" href="jq4.html">JQ4 tensors</a>
+  <a class="nav-child {% if page.name == 'kv-cache.html' %}active{% endif %}" href="kv-cache.html">KV Cache</a>
   <a class="{% if page.name == 'http-api.html' %}active{% endif %}" href="http-api.html">HTTP API</a>
   <a class="nav-child {% if page.name == 'spring-ai-reckoning.html' %}active{% endif %}" href="spring-ai-reckoning.html">Spring AI Reckoning</a>
 

@@ -18,9 +18,10 @@ layout: null
             <header class="article-head"><h1>Making JVM Languages Available in Jupyter</h1>
                 <p class="lede">Bunson allows Jupyter kernels and notebooks to be written in Scala or Groovy.</p></header>
             <div class="article-layout">
-                <article class="article"><p>Bunson is a fork of the <a
-                        href="https://github.com/twosigma/beakerx_kernel_groovy">beakerx_kernel_groovy</a> project, we have
-                freshened up the dependencies and added more internal testing to make it easier to maintain in the future.</p>
+                <article class="article"><p>Bunson is a fork of the
+                        <a href="https://github.com/twosigma/beakerx">BeakerX</a> project. We have refreshed its
+                        dependencies to current releases for improved security and added broader internal testing to
+                        make ongoing maintenance easier.</p>
                     <figure class="image-preview image-preview-featured" data-lightbox="bunson3">
                         <button type="button" class="image-preview-button" data-lightbox-open="bunson3" aria-label="View Bunson full-size screenshot">
                             <img src="bunson3.png" alt="Bunson Scala notebook running in JupyterLab">
@@ -28,12 +29,13 @@ layout: null
                         </button>
                         <figcaption>JupyterLab running Bunson with a Scala notebook.</figcaption>
                     </figure>
-                    <p>The Bunson kernel allows you to:</p>
+                    <p>The Bunson kernels allow you to:</p>
                     <ul>
+                        <li>Execute Scala code interactively in Jupyter</li>
+                        <li>Use bundled Apache Spark 4.2.1 support with session-scoped Spark workflows</li>
                         <li>Execute Groovy code interactively in a Jupyter environment</li>
-                        <li>Use the full power of Java libraries including the Reckoning inference engine</li>
+                        <li>Use Java and JVM libraries directly from Scala and Groovy notebooks</li>
                         <li>Visualize results directly in your notebook</li>
-                        <li>Combine AI tools with traditional JVM development workflows</li>
                     </ul>
                     <p>We currently do not publish images to and central repositories (Python/Maven) but building from
                     source is quick and easy.</p>

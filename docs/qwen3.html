@@ -75,19 +75,19 @@ println model.generate(prompt).responseText</code></pre><button class="code-copy
              <tr><td><a href="https://huggingface.co/edwardcapriolo/Jan-nano-JQ4"><code>edwardcapriolo/Jan-nano-JQ4</code></a></td><td>Q4</td><td>Compact agentic research and MCP-style tool use</td></tr>
            </tbody></table>
 
-           <p>Jan-nano is a compact 4-billion-parameter agentic model fine-tuned from Qwen3-4B by Menlo Research. It is designed for local deep research and Model Context Protocol tool use, calling external tools such as web search and document retrieval while running on consumer hardware. Read the <a href="https://arxiv.org/abs/2506.22760">Jan-nano technical report ↗</a>.</p>
-
-          <div class="project-grid">
+           <div class="project-grid">
             <div class="project-card"><div class="project-meta"><span>01 / Architecture</span><span>Dense + MoE</span></div><div><h3>One family, multiple sizes.</h3><p>Reckoning supports dense Qwen3 models and the Qwen3 MoE architecture through separate model paths.</p></div></div>
             <div class="project-card"><div class="project-meta"><span>02 / Thinking</span><span>Validated</span></div><div><h3>Reasoning is a separate channel.</h3><p>The Qwen3 parser separates <code>&lt;think&gt;</code> reasoning from the visible answer and exposes it through <code>Response.reasoningContent</code>.</p></div></div>
             <div class="project-card"><div class="project-meta"><span>03 / Tools</span><span>Supported</span></div><div><h3>Tool calls work.</h3><p>Reckoning supports Qwen tool-call markup and parsing.</p></div></div>
             <div class="project-card"><div class="project-meta"><span>04 / Runtime</span><span>Q4 local</span></div><div><h3>Quantized for practical machines.</h3><p>The published JQ4 checkpoints use Reckoning’s quantized projection path with Grace tokenization and KV cache execution.</p></div></div>
           </div>
 
-          <h2 id="notes">Model Notes: Qwen3-0.6B-JQ4</h2>
-          <p>Qwen3-0.6B-JQ4 is impressive for its size: it can generate meaningful text from a small local footprint. It supports thinking and tool calls, but eliciting those responses can be challenging even when the prompt directly asks for them.</p>
-          <p>The model ultimately has to decide from the prompt that it should call a tool. Smaller models like this may not make that decision reliably every time. The <code>output-head-quantization</code> option is disabled for this model because it causes model collapse and gibberish output.</p>
-        </article><aside class="toc"><strong>Qwen3</strong><a href="#models">Q4 models</a><a href="#notes">Model notes</a></aside></div>
+           <h2 id="notes">Model Notes: Qwen3-0.6B-JQ4</h2>
+           <p>Qwen3-0.6B-JQ4 is impressive for its size: it can generate meaningful text from a small local footprint. It supports thinking and tool calls, but eliciting those responses can be challenging even when the prompt directly asks for them.</p>
+           <p>The model ultimately has to decide from the prompt that it should call a tool. Smaller models like this may not make that decision reliably every time. The <code>output-head-quantization</code> option is disabled for this model because it causes model collapse and gibberish output.</p>
+           <h2 id="jan-nano">Model Notes: Jan-nano</h2>
+           <p>Jan-nano is a compact 4-billion-parameter agentic model fine-tuned from Qwen3-4B by Menlo Research. It is designed for local deep research and Model Context Protocol tool use, calling external tools such as web search and document retrieval while running on consumer hardware. Read the <a href="https://arxiv.org/abs/2506.22760">Jan-nano technical report ↗</a>.</p>
+        </article><aside class="toc"><strong>Qwen3</strong><a href="#models">Q4 models</a><a href="#notes">Qwen3 notes</a><a href="#jan-nano">Jan-nano notes</a></aside></div>
       </div>
       <footer class="footer"><span>Qwen3 / Reckoning / OpenJ</span><span><a href="supported-models.html">Supported models</a> · <a href="index.html">Back to OpenJ</a></span></footer>
     </main>

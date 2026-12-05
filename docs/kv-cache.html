@@ -1,0 +1,69 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reckoning KV cache: prompt reuse, persistent blocks, TurboQuant, and long-context inference.">
+  <title>KV Cache — OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / RECKONING / KV CACHE</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning / KV Cache</span><span>Reuse the expensive part</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Reckoning component / KV cache</div>
+          <h1>Do not recompute the prompt.</h1>
+          <p class="lede">Reckoning stores transformer key/value blocks so repeated prompt prefixes can skip prefill work and long-running applications can share expensive context state.</p>
+          <div class="button-row"><a class="button" href="https://github.com/edwardcapriolo/deliverance/blob/main/core/KVCache.md">Read the technical design ↗</a><a class="button ghost" href="reckoning.html#kv-cache">Reckoning overview</a></div>
+        </header>
+        <div class="article-layout"><article class="article">
+          <h2 id="how-it-works">How it works</h2>
+          <pre><code>first request:
+prompt -> prefill -> KV blocks -> answer
+
+repeated prefix:
+cached prompt blocks -> skip prefix prefill
+uncached suffix     -> prefill only the new part
+then                -> decode at the full prompt position</code></pre>
+          <p>A cache hit saves prompt-prefill computation. It does not eliminate decode work, and full-attention layers still read their complete visible context.</p>
+
+          <h2 id="configuration">Configuration</h2>
+          <pre><code>KvBufferCacheSettings kv = new KvBufferCacheSettings()
+    .withPrefixCacheMode(KvBufferCacheSettings.PrefixCacheMode.SHARED_BLOCKS)
+    .withMaxPrefixTokensPerPrompt(8192)
+    .withBlockSize(32)
+    .withSharedPrefixDiskCacheEnabled(true)
+    .withSharedPrefixDiskCachePath(new File("/var/cache/reckoning/kv"));
+
+try (AbstractModel model = AutoModelForCausaLm.newBuilder(fetch)
+        .withKvBufferCacheSettings(kv)
+        .build()) {
+    Response response = model.generate(prompt);
+}</code></pre>
+
+          <div class="project-grid">
+            <div class="project-card"><div class="project-meta"><span>Capacity</span><span>Shared blocks</span></div><p>Immutable committed KV blocks can be reused by multiple requests through leases.</p></div>
+            <div class="project-card"><div class="project-meta"><span>Persistence</span><span>Disk-backed</span></div><p>Compatible shared blocks can be retained on disk and loaded for later requests.</p></div>
+            <div class="project-card"><div class="project-meta"><span>Compression</span><span>TurboQuant</span></div><p>Approximate committed storage can reduce a representative ~90 MB prefix to roughly 10–12 MB.</p></div>
+            <div class="project-card"><div class="project-meta"><span>Long context</span><span>Policy-aware</span></div><p>Models such as Spark combine full-attention and sliding-window KV groups.</p></div>
+          </div>
+        </article><aside class="toc"><strong>KV Cache</strong><a href="#how-it-works">How it works</a><a href="#configuration">Configuration</a><a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/KVCache.md">Technical design ↗</a></aside></div>
+      </div>
+      <footer class="footer"><span>KV Cache / Reckoning / OpenJ</span><span><a href="reckoning.html">Back to Reckoning</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>

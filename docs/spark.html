@@ -1,0 +1,83 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spark X2.6 model support in Reckoning: a compact 1.7B model with a million-token context window and mixed attention.">
+  <title>Spark X2.6 — OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / SPARK X2.6</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning / Spark X2.6</span><span>Compact model, long context</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Model family / Spark X2.6</div>
+          <h1>A small model with a very large memory.</h1>
+          <p class="lede">Spark X2.6-1.7B is a compact model with a configured one-million-token context window. Reckoning supports its quantized JQ4 checkpoint, mixed full/sliding attention, layer-specific RoPE, and controllable thinking prompts.</p>
+          <div class="button-row"><a class="button" href="https://huggingface.co/edwardcapriolo/Spark-X2.6-1.7B-JQ4">Spark X2.6 1.7B JQ4 ↗</a><a class="button ghost" href="https://github.com/edwardcapriolo/deliverance/tree/main/docs/models/spark-x2.6-1.7b">Architecture notes ↗</a></div>
+          <div class="code-tabs" data-code-tabs>
+            <div class="code-tabs-nav" role="tablist" aria-label="Run Spark X2.6">
+              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code-tab="java">Java</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-tab="groovy">Groovy</button>
+              <a class="code-documentation" href="https://github.com/edwardcapriolo/deliverance/blob/main/docs/models/spark-x2.6-1.7b/README.md">Documentation ↗</a>
+            </div>
+            <div class="code-panel active" role="tabpanel" data-code-panel="java"><pre><code>ModelFetcher fetch = new ModelFetcher(
+    "edwardcapriolo", "Spark-X2.6-1.7B-JQ4");
+
+try (AbstractModel model = AutoModelForCausaLm
+        .newBuilder(fetch)
+        .withRopeStorageMode(RopeStorageMode.ON_DEMAND)
+        .build()) {
+    PromptContext prompt = model.promptSupport().orElseThrow()
+        .builder()
+        .addUserMessage("What is the capital of France?")
+        .build();
+    Response response = model.generate(prompt);
+    System.out.println(response.responseText);
+}</code></pre><button class="code-copy" type="button" data-copy-code aria-label="Copy Java code">Copy</button></div>
+            <div class="code-panel" role="tabpanel" data-code-panel="groovy"><pre><code>def fetch = new ModelFetcher(
+    "edwardcapriolo", "Spark-X2.6-1.7B-JQ4")
+
+def model = AutoModelForCausaLm.newBuilder(fetch)
+    .withRopeStorageMode(RopeStorageMode.ON_DEMAND)
+    .build()
+
+def prompt = model.promptSupport().get().builder()
+    .addUserMessage("What is the capital of France?")
+    .build()
+
+println model.generate(prompt).responseText</code></pre><button class="code-copy" type="button" data-copy-code aria-label="Copy Groovy code">Copy</button></div>
+          </div>
+        </header>
+        <div class="article-layout"><article class="article">
+          <h2 id="architecture">Why Spark is interesting</h2>
+          <div class="project-grid">
+            <div class="project-card"><div class="project-meta"><span>01 / Size</span><span>1.7B</span></div><div><h3>Small enough for local use.</h3><p>Spark X2.6 targets practical on-device inference while retaining a capable post-trained model.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>02 / Context</span><span>1M tokens</span></div><div><h3>A large configured context.</h3><p>The model supports a one-million-token context window, making cache layout and long-context attention central runtime concerns.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>03 / Attention</span><span>Mixed</span></div><div><h3>Two attention policies.</h3><p>Twenty-one layers use a 512-token sliding window while seven layers retain full context. The layers are interleaved rather than globally uniform.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>04 / RoPE</span><span>On demand</span></div><div><h3>Layer-specific position handling.</h3><p>Full and sliding attention use different RoPE settings. Reckoning can calculate position embeddings on demand instead of precomputing a million-token table.</p></div></div>
+          </div>
+          <h2 id="thinking">Thinking effort</h2>
+          <p>Spark’s chat template supports thinking enabled at <code>high</code> or <code>low</code> effort, or disabled entirely with <code>enable_thinking=false</code>. These values are template controls that influence the generated reasoning length; they are not a hard token budget.</p>
+          <h2 id="cache">Long context and KV cache</h2>
+          <p>Long context makes KV storage a first-class concern. Reckoning’s KV cache can reuse prompt blocks, store compatible immutable blocks, and use different cache policies for Spark’s full and sliding layers. See the <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/KVCache.md">current KV cache design ↗</a> for configuration and storage details.</p>
+        </article><aside class="toc"><strong>Spark X2.6</strong><a href="#architecture">Architecture</a><a href="#thinking">Thinking effort</a><a href="#cache">KV cache</a></aside></div>
+      </div>
+      <footer class="footer"><span>Spark X2.6 / Reckoning / OpenJ</span><span><a href="supported-models.html">Supported models</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>
