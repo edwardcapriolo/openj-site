@@ -24,6 +24,8 @@ body {
 body.lightbox-open { overflow: hidden; }
 a { color: inherit; }
 a:hover { color: var(--signal-dark); }
+.article a { color: var(--signal-dark); }
+.article a:hover { color: var(--ink); }
 
 .site-shell { display: grid; grid-template-columns: 18rem 1fr; min-height: 100vh; }
 .sidebar {
@@ -170,6 +172,7 @@ h3 { font-size: 1.2rem; }
 .toc a { display: block; color: var(--muted); text-decoration: none; border-left: 1px solid var(--line); padding: .45rem .7rem; }
 .toc a:hover { color: var(--ink); border-color: var(--signal-dark); }
 pre { overflow: auto; padding: 1.3rem; background: var(--panel); color: var(--white); font: .78rem/1.65 var(--mono); border-left: 3px solid var(--signal); }
+.code-comment { color: var(--signal); }
 .example-output { margin: -.8rem 0 1.8rem; padding: .75rem 1rem; background: var(--panel-soft); color: var(--signal); font: .78rem/1.5 var(--mono); border-left: 3px solid var(--signal-dark); }
 .example-output strong { color: #a8aeaa; font-weight: 400; }
 .example-output strong.signal-label { color: var(--signal); }

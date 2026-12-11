@@ -1,0 +1,131 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lighter is Reckoning's standalone Java tensor library with Java, native CPU, and GPU execution providers.">
+  <title>Lighter — OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / RECKONING / LIGHTER</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning Components</span><span>Lighter</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Reckoning component</div>
+          <h1>Lighter: a Java-first tensor engine.</h1>
+          <p class="lede">A standalone Java tensor library with four execution providers: Panama, native SIMD, GPU, and a Naive reference implementation. Reckoning uses Lighter for high-performance mathematical operations.</p>
+          <div class="button-row">
+            <a class="button" href="https://central.sonatype.com/artifact/io.teknek.reckoning/tensor">Maven Central ↗</a>
+            <a class="button ghost" href="https://github.com/edwardcapriolo/reckoning/blob/main/core/lighter_tensor2.md">Technical notes ↗</a>
+          </div>
+        </header>
+        <div class="article-layout">
+          <article class="article">
+            <h2 id="tensor">What is a tensor?</h2>
+            <p>A tensor is a rectangular, n-dimensional collection of numbers. A matrix is a two-dimensional tensor. Unlike a dataframe, a tensor is organized around numeric shape and position: its dimensions can represent batches, sequences, heads, channels, or features.</p>
+            <pre><code>[ 
+  [ 1, -2, 3, 4, 0, 8, 5, 2 ],
+  [ 9,  1, -1, 7, 3, 2, 6, 4 ]
+]</code></pre>
+            <p>This matrix has shape <code>[2, 8]</code>. Every element has the same numeric type. Lighter supports types such as F32, BF16, F16, I8, and Q4.</p>
+
+            <h2 id="operation">Example usage</h2>
+            <p>Large language models often use rows in a tensor to represent scores. Before scores can be normalized, the runtime may need to find the largest value in each row. Lighter's max operation handles this directly and also records where each maximum occurred:</p>
+            <pre><code>import io.teknek.reckoning.tensor.*;
+import io.teknek.reckoning.tensor2.*;
+
+Lighter lighter = new Lighter();
+TensorRef input = TensorRef.owned(TensorTestSupport.tensorOf(2, 8,
+        1, -2, 3, 4, 0, 8, 5, 2,       <span class="code-comment">// max is 8</span>
+        9,  1, -1, 7, 3, 2, 6, 4));    <span class="code-comment">// max is 9</span>
+MaxReductionResult result =
+        lighter.max(new MaxReduction(input).dim(-1).keepDim(true));
+
+System.out.println(TensorDisplayUtil.pretty2dDisplayAll(
+        new TensorRefBackedTensor(result.values())));</code></pre>
+            <div class="example-output"><strong>&gt;&gt; output</strong><br>[0][0]=  8.0000<br>[1][0]=  9.0000</div>
+            <p><code>TensorDisplayUtil</code> formats a small tensor as readable, coordinate-labeled text. That output can be pasted directly into a test assertion, making expected tensor values easy to review.</p>
+            <p>This example introduces the tensor model without requiring callers to understand storage ownership, views, or provider dispatch. Those are implementation details documented in the <a href="https://github.com/edwardcapriolo/reckoning/blob/main/core/lighter_tensor2.md">technical notes</a>.</p>
+
+            <h2 id="weights">Safetensors support</h2>
+            <p>Real tensors are not small arrays. They are model weights that can occupy hundreds of megabytes or several gigabytes. Safetensors support describes each weight's name, shape, type, and byte range so Reckoning can expose Hugging Face model weights to the tensor engine.</p>
+            <p>For example, <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a> uses a hidden size of 1024 and a vocabulary of 151936 tokens, as declared in its <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">model configuration</a>. Its vocabulary matrix contains more than 155 million values and occupies approximately 311 MB in BF16. The model's <a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/model.safetensors.index.json">Safetensors index</a> maps named weights to their files. A generation step multiplies a hidden-state row by that large matrix:</p>
+            <pre><code>[1, 1024] x [151936, 1024] -&gt; [1, 151936]</code></pre>
+            <p>Lighter divides this work into manageable rows, chunks, or tiles so kernels can process large weights efficiently without creating one enormous temporary array. Reckoning's Q4 format is also supported; its representation is documented separately in the <a href="jq4.html">JQ4 tensor guide</a>.</p>
+
+            <h2 id="providers">Multiple providers, from GPU to edge</h2>
+            <table>
+              <thead><tr><th>Provider</th><th>Requirements</th><th>Character</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Panama</strong></td><td>Java 25 and Vector API</td><td>Portable Java baseline</td></tr>
+                <tr><td><strong>Naive</strong></td><td>Java only</td><td>Simple reference implementation</td></tr>
+                <tr><td><strong>SIMD</strong></td><td>Optional native library</td><td>Highly optimized CPU kernels</td></tr>
+                <tr><td><strong>GPU</strong></td><td>Native runtime, Dawn, compatible GPU</td><td>Targeted accelerator kernels</td></tr>
+              </tbody>
+            </table>
+            <p>Panama is Lighter's production Java baseline. It uses the Java Vector API and is especially useful for smaller operations, reductions, irregular shapes, and view-heavy work where entering native code may cost more than the computation. SIMD is strongest on large, regular CPU kernels. GPU support is targeted rather than a general implementation of every tensor operation.</p>
+            <p>The tensor operation stays the same while the provider changes underneath it. A model can use Panama for one operation, native SIMD for another, and GPU for a supported projection.</p>
+
+            <h2 id="correctness">Correctness across providers</h2>
+            <p>Optimized tensor kernels are difficult to validate. Vector widths leave tails, ARM and x86 use different instructions, GPU workgroups have different alignment rules, and quantized operations add packed blocks, scales, offsets, and strides.</p>
+            <p>Lighter uses bounded fuzzers and provider-parity tests to generate many shapes, dtypes, offsets, row chunks, transposed views, and block boundaries. Optimized providers are compared directly with a simple oracle, and tests verify that the intended provider accepted the operation rather than silently falling back to Naive.</p>
+            <div class="code-tabs" data-code-tabs>
+              <div class="code-tabs-nav" role="tablist" aria-label="Lighter fuzzer example">
+                <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code-tab="java">Java</button>
+                <a class="code-documentation" href="https://github.com/edwardcapriolo/reckoning/blob/main/tensor/src/test/java/io/teknek/reckoning/tensor2/MaxReductionTest.java">Source test ↗</a>
+              </div>
+              <div class="code-panel active" role="tabpanel" data-code-panel="java"><pre><code>@Test
+void panamaMatchesNaiveAcrossDtypesRanksOffsetsAndVectorTails() {
+    Random random = new Random(0x535041524b4d4158L);
+    for (DType dtype : new DType[] { DType.F32, DType.BF16, DType.F16 }) {
+        for (int iteration = 0; iteration &lt; 100; iteration++) {
+            int rows = 1 + random.nextInt(11);
+            int columns = 1 + random.nextInt(97);
+            int[] shape = iteration % 2 == 0
+                    ? new int[] { rows, columns }
+                    : new int[] { 2, 3, rows, columns };
+            assertRandomCase(dtype, shape, random);
+        }
+    }
+}</code></pre><button class="code-copy" type="button" data-copy-code aria-label="Copy Java fuzzer code">Copy</button></div>
+            </div>
+            <p>One small test creates hundreds of cases with different dtypes, ranks, dimensions, and vector tails. The shared assertion builds the same operation for the reference and optimized providers, then compares their values and indices.</p>
+
+            <h2 id="performance">Performance</h2>
+            <p>Performance fuzzers record timings for representative operations and write CSV results. Download the artifacts from the relevant <a href="https://github.com/edwardcapriolo/reckoning/actions">Reckoning GitHub Actions run ↗</a>; open a completed run and look under its <strong>Artifacts</strong> section.</p>
+            <table>
+              <thead><tr><th>Provider</th><th>Dtype</th><th>Shape</th><th>Fused</th><th>Separate</th></tr></thead>
+              <tbody>
+                <tr><td>Panama</td><td>F32</td><td><code>[1, 512]</code></td><td>553 us</td><td>3,086 us</td></tr>
+                <tr><td>Panama</td><td>F32</td><td><code>[32, 2048]</code></td><td>9,195 us</td><td>12,874 us</td></tr>
+                <tr><td>Native SIMD</td><td>F32</td><td><code>[1, 512]</code></td><td>61 us</td><td>41 us</td></tr>
+                <tr><td>Native SIMD</td><td>F32</td><td><code>[32, 2048]</code></td><td>5,460 us</td><td>152 us</td></tr>
+              </tbody>
+            </table>
+            <p>These are measurements, not universal rankings. Results depend on the operating system, architecture, native libraries, tensor shape, and selected implementation. The CSV artifacts provide the detailed evidence.</p>
+
+            <h2 id="involved">Get involved</h2>
+            <p>Lighter is an approachable place to work on serious tensor software. Panama offers room to improve Java vector kernels and close the gap with native SIMD. Other opportunities include new operations, better view support, broader GPU coverage, and tensor functionality that is not available in the usual numerical libraries.</p>
+            <p>Browse the <a href="https://github.com/edwardcapriolo/reckoning">Reckoning source code ↗</a>, or bring an idea and a reproducible case to the <a href="https://github.com/edwardcapriolo/reckoning/issues">issue tracker ↗</a>. The provider tests, correctness fuzzers, and performance artifacts make it possible to experiment while measuring both correctness and real performance.</p>
+          </article>
+          <aside class="toc"><strong>Lighter</strong><a href="#tensor">What is a tensor?</a><a href="#operation">A small operation</a><a href="#weights">From files to tensors</a><a href="#providers">Providers</a><a href="#correctness">Correctness</a><a href="#performance">Performance</a><a href="#involved">Get involved</a></aside>
+        </div>
+      </div>
+      <footer class="footer"><span>Lighter / Reckoning / OpenJ</span><span><a href="https://github.com/edwardcapriolo/reckoning">Source</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>
