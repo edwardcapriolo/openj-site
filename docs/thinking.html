@@ -95,9 +95,10 @@ Answer: 16.
 final: 16</code></pre>
           <div class="note"><p><strong>Why this matters:</strong> this is a 4B parameter quantized model moving between languages and reasoning steps. That kind of round-trip depends on the model’s prompt handling and tokenizer being correct. It is one reason <a href="grace.html">Grace</a> treats tokenization as a first-class part of the JVM AI stack.</p></div>
 
-          <h2 id="details">What the benchmark records</h2>
-          <p>Each case reports the generated token count, time to first token, total time, tokens per second, and finish reason. A model can produce a correct answer, run out of token budget, or stop normally; the benchmark makes those differences visible instead of flattening them into one success string.</p>
-          <p>Read the detailed <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/benchmarking.md">benchmarking documentation</a> and the <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/reasoning_field_support.md">reasoning field notes</a> when you want the implementation details.</p>
+           <h2 id="details">What the benchmark records</h2>
+           <p>Each case reports the generated token count, time to first token, total time, tokens per second, and finish reason. A model can produce a correct answer, run out of token budget, or stop normally; the benchmark makes those differences visible instead of flattening them into one success string.</p>
+           <p>Read the detailed <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/benchmarking.md">benchmarking documentation</a> and the <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/reasoning_field_support.md">reasoning field notes</a> when you want the implementation details.</p>
+           <div class="note"><p><strong>Don't think too much:</strong> if reasoning can consume the whole response, Reckoning supports a request-scoped <code>thinking_token_budget</code> that forces the configured end marker and leaves room for the final answer or a tool call. See the <a href="reasoning-budget.html">reasoning budget journal note</a>.</p></div>
         </article><aside class="toc"><strong>Thinking</strong><a href="#how">What thinking is</a><a href="#enable">Enable it</a><a href="#benchmark">The benchmark</a><a href="#square">Simple geometry</a><a href="#translation">Translation + problem solving</a><a href="#details">Metrics</a></aside></div>
       </div>
       <footer class="footer"><span>Thinking / Reckoning / OpenJ</span><span><a href="https://github.com/edwardcapriolo/del5/tree/main/core">Source</a> · <a href="index.html">Back to OpenJ</a></span></footer>

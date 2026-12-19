@@ -1,0 +1,88 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Why Reckoning supports a request-scoped reasoning budget.">
+  <title>Don't Think Too Much — OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / JOURNAL / REASONING</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Journal</span><span>Models, prompts, and the JVM</span></div>
+      <div class="page article-page">
+        <header class="article-head" id="top">
+          <div class="eyebrow">Notes from the lab / Reckoning</div>
+          <h1>Don't think too much.</h1>
+          <p class="lede">Reasoning is useful. Unbounded reasoning is how a model spends the whole afternoon explaining why it has not answered yet.</p>
+        </header>
+        <div class="article-layout"><article class="article">
+          <figure class="browser-capture">
+            <img src="assets/reasoning_budget.jpg" alt="A person concentrating with the caption Stop thinking so much, use a reasoning budget">
+            <figcaption>A practical limit for models that are very committed to thinking.</figcaption>
+          </figure>
+
+          <h2 id="problem">The thinking problem</h2>
+          <p>Many modern language models support reasoning. They produce a separate thought stream, often inside <code>&lt;think&gt;</code> and <code>&lt;/think&gt;</code> markers, before returning the normal answer.</p>
+          <p>That extra stream can be useful for math, planning, translation, and tool selection. It can also be very verbose. Applications commonly set a maximum token count to bound request time, but a model may spend the entire response thinking and leave no room for the final answer or a tool call.</p>
+          <p>“Think briefly” is a suggestion, not a resource limit.</p>
+
+          <h2 id="budget">A budget, not a suggestion</h2>
+          <p>Reckoning supports a request-scoped thinking budget. Once the model has entered reasoning and generated the configured number of reasoning tokens, Reckoning forces the reasoning end sequence through the logits processor. Generation continues normally afterward.</p>
+          <pre><code>PromptContext prompt = model.promptSupport().orElseThrow().builder()
+        .addUserMessage("Explain why the sky is blue in one sentence.")
+        .build();
+
+GeneratorParameters parameters = new GeneratorParameters()
+        .withTemperature(0.0f)
+        .withMaxTokens(500)
+        .withThinkingTokenBudget(32);
+
+Response response = model.generate(
+        UUID.randomUUID(), prompt, parameters, new DoNothingGenerateEvent());</code></pre>
+          <p>The budget is measured in generated tokens, not characters. It does not terminate the request; it only forces the next reasoning transition.</p>
+
+          <h2 id="example">The same prompt, with and without a budget</h2>
+          <p>With a maximum of 500 tokens and no thinking budget, Qwen3 continued reasoning:</p>
+          <pre><code>&lt;think&gt;
+Okay, the user wants me to explain why the sky is blue in one sentence.
+Let me start by recalling what I know about the color of the sky.
+I remember that the Earth's atmosphere causes the sky to appear blue.
+But how exactly does that work?
+...</code></pre>
+          <p>With the same prompt and sampling settings, but a 32-token thinking budget, the first 32 generated tokens stayed the same and the reasoning stream was closed:</p>
+          <pre><code>&lt;think&gt;
+Okay, the user wants me to explain why the sky is blue in one sentence.
+Let me start by recalling what I know about the color of the sky
+&lt;/think&gt;
+
+The sky appears blue because of the way light interacts with the Earth's atmosphere.
+...</code></pre>
+          <div class="note"><p><strong>The implementation detail:</strong> Reckoning does not append <code>&lt;/think&gt;</code> after generation. It forces the token through the normal sampling path, so the marker enters the model sequence and KV cache before answer generation continues.</p></div>
+
+          <h2 id="prefix">A request-specific transition</h2>
+          <p>Sometimes an application wants a short transition phrase before the true end marker. That phrase is also request-scoped:</p>
+          <pre><code>new GeneratorParameters()
+        .withMaxTokens(500)
+        .withThinkingTokenBudget(32)
+        .withReasoningEndStrPrefix("This is my final result.");</code></pre>
+          <p>Reckoning tokenizes and forces the prefix followed by the configured <code>reasoning_end_str</code>, one token at a time. The model's serving configuration owns the actual reasoning boundaries; the request owns how much thinking to allow and how to transition out of it.</p>
+          <p>For the broader model behavior, see <a href="thinking.html">Thinking in Reckoning</a>.</p>
+        </article><aside class="toc"><strong>Don't think too much</strong><a href="#problem">The problem</a><a href="#budget">A budget</a><a href="#example">The example</a><a href="#prefix">Transition prefix</a></aside></div>
+      </div>
+      <footer class="footer"><span>Reasoning budget / OpenJ</span><span><a href="journal.html">Journal</a> · <a href="thinking.html">Thinking</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+</body>
+</html>
