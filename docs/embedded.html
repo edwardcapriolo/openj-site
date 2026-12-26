@@ -3,6 +3,79 @@ layout: null
 ---
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Run Reckoning as an embedded Java inference engine."><title>Embedded Java — OpenJ</title><link rel="stylesheet" href="assets/style.css">  {% include umami.html %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Embed Reckoning in an existing Java application.">
+  <title>Embedded Java - OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
 </head>
-<body><div class="site-shell"><aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a><p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>{% include nav.html %}<div class="sidebar-foot">OPENJ / EMBEDDED JAVA</div></aside><main class="main"><div class="topline"><span>OpenJ / Getting started / Embedded Java</span><span>Run a simple Java example</span></div><div class="page article-page"><header class="article-head"><h1>Use Reckoning from Java.</h1><p class="lede">Load a local model, send it a prompt, and print the response.</p><div class="button-row"><a class="button" href="https://github.com/edwardcapriolo/deliverance">View Reckoning source ↗</a><a class="button ghost" href="#example">See the example</a></div></header><div class="article-layout"><article class="article"><h2 id="example">Ask one question</h2><p>This small example asks the model to name a food:</p><pre><code>ModelFetcher fetch = new ModelFetcher(
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / EMBEDDED JAVA</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Getting started / Embedded Java</span><span>Inference inside your application</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Getting started / Java integration</div>
+          <h1>Embed Reckoning in an existing application.</h1>
+          <p class="lede">Get access to powerful features like generation and embedding directly from a Java application.</p>
+          <div class="button-row"><a class="button" href="https://github.com/edwardcapriolo/deliverance">View Reckoning source ↗</a><a class="button ghost" href="#hello-inference">Hello Inference</a></div>
+        </header>
+        <div class="article-layout"><article class="article">
+          <h2 id="hello-inference">Hello Inference</h2>
+          <p>Many people use generative AI through agents and harnesses without seeing where an inference engine fits. The inference engine is the component that loads model weights, tokenizes prompts, runs the model, and serves requests such as prompts.</p>
+          <p>Reckoning can run as an embedded HTTP server, but it can also be called directly as an embedded Java API. Imagine an existing application that asks a user to submit a TSV file. The user does not know what TSV means, so the application asks Reckoning for a short explanation.</p>
+
+          <h2 id="step-1">Step 1: Use Java 25 and add Reckoning</h2>
+          <p>Reckoning’s current runtime modules require Java 25. Add the <code>core</code> dependency to Maven or Gradle.</p>
+          <pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;io.teknek.reckoning&lt;/groupId&gt;
+  &lt;artifactId&gt;core&lt;/artifactId&gt;
+  &lt;version&gt;0.0.18&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+
+          <h2 id="step-2">Step 2: Choose and load a model</h2>
+          <p>This example uses <code>Qwen3-0.6B-JQ4</code>: it is small enough for an introductory embedded application while still producing useful instructional answers locally.</p>
+          <pre><code>ModelFetcher fetch = new ModelFetcher(
+    "edwardcapriolo", "Qwen3-0.6B-JQ4");
+
+try (CausalLanguageModel model = AutoModelForCausaLm
+        .fromPretrained(fetch)) {
+    // Use the loaded model inside the application.
+}</code></pre>
+
+          <h2 id="step-3">Step 3: Create a bounded generation request</h2>
+          <p>Use the model’s prompt support to preserve its chat template, and cap the answer at 200 tokens.</p>
+          <pre><code>PromptContext prompt = model.promptSupport().orElseThrow()
+    .builder()
+    .addUserMessage("I was asked to submit a TSV file. What is TSV, "
+            + "and how do I create one? Explain it for a user who "
+            + "has never worked with tabular data.")
+    .build();
+
+Response response = model.generate(
+    UUID.randomUUID(),
+    prompt,
+    new GeneratorParameters().withMaxTokens(200),
+    new DoNothingGenerateEvent());</code></pre>
+
+          <h2 id="step-4">Step 4: Display the result</h2>
+          <pre><code>System.out.println(response.responseText);</code></pre>
+          <div class="example-output"><strong>&gt;&gt; returns</strong><br><code>TSV stands for tab-separated values. It is a plain-text table format where each row is on a new line and each column is separated by a tab character.</code></div>
+
+          <p>The complete example is available in the Reckoning source as <a href="https://github.com/edwardcapriolo/deliverance/blob/main/core/src/main/java/io/teknek/reckoning/examples/EmbeddedInferenceExample.java"><code>EmbeddedInferenceExample</code> ↗</a>.</p>
+        </article><aside class="toc"><strong>Embedded Java</strong><a href="#hello-inference">Hello Inference</a><a href="#step-1">Step 1: Java 25</a><a href="#step-2">Step 2: Load a model</a><a href="#step-3">Step 3: Generate</a><a href="#step-4">Step 4: Display</a></aside></div>
+      </div>
+      <footer class="footer"><span>Embedded Java / Reckoning / OpenJ</span><span><a href="reckoning.html">Reckoning</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>

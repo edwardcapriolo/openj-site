@@ -1,0 +1,82 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EmbeddingGemma 2 text embedding support, checkpoints, MRL dimensions, and parity in Reckoning.">
+  <title>EmbeddingGemma 2 - OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / EMBEDDINGGEMMA 2</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning / EmbeddingGemma 2</span><span>Text embedding model</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Model family / EmbeddingGemma 2</div>
+          <h1>A compact embedding model for the JVM.</h1>
+          <p class="lede">Reckoning supports the text encoder, mean pooling, normalization, task prompts, and dimension-aware output for Google’s EmbeddingGemma 2.</p>
+          <div class="button-row"><a class="button" href="https://huggingface.co/google/embeddinggemma-2">EmbeddingGemma 2 ↗</a><a class="button ghost" href="matryoshka.html">MRL feature ↗</a></div>
+          <div class="code-tabs" data-code-tabs>
+            <div class="code-tabs-nav" role="tablist" aria-label="Run EmbeddingGemma 2">
+              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code-tab="cli">CLI</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-tab="java">Java</button>
+            </div>
+            <div class="code-panel active" role="tabpanel" data-code-panel="cli"><pre><code>./reckoning.sh fetch google embeddinggemma-2
+./reckoning.sh serve google embeddinggemma-2 --type EMBEDDING</code></pre><button class="code-copy" type="button" data-copy-code aria-label="Copy CLI code">Copy</button></div>
+            <div class="code-panel" role="tabpanel" data-code-panel="java"><pre><code>import io.teknek.reckoning.embedding.DimensionAwareEmbedding;
+import io.teknek.reckoning.model.AbstractModel;
+import io.teknek.reckoning.model.AutoModelForEmbeddings;
+import io.teknek.reckoning.safetensors.fetch.ModelFetcher;
+
+ModelFetcher fetch = new ModelFetcher(
+    "google", "embeddinggemma-2");
+
+try (AbstractModel model = AutoModelForEmbeddings
+        .newBuilder(fetch).buildLocalEmbeddingModel()) {
+    DimensionAwareEmbedding mrl = model.dimensionAwareEmbedding()
+        .orElseThrow();
+    float[] vector = mrl.embed("A test document", 256);
+    System.out.println(vector.length); // 256
+}</code></pre><button class="code-copy" type="button" data-copy-code aria-label="Copy Java code">Copy</button></div>
+          </div>
+        </header>
+        <div class="article-layout"><article class="article">
+          <h2 id="checkpoints">Checkpoint</h2>
+          <table><thead><tr><th>Checkpoint</th><th>Use</th><th>Status</th></tr></thead><tbody>
+            <tr><td><a href="https://huggingface.co/google/embeddinggemma-2"><code>google/embeddinggemma-2</code></a></td><td>768-dimensional text embeddings</td><td>Implemented</td></tr>
+          </tbody></table>
+
+          <div class="project-grid">
+            <div class="project-card"><div class="project-meta"><span>01 / Encoder</span><span>Text</span></div><div><h3>Text-only runtime path.</h3><p>The current Reckoning implementation loads and runs the text encoder from the broader checkpoint.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>02 / Output</span><span>768 values</span></div><div><h3>Mean pooling and normalization.</h3><p>Valid token rows are mean-pooled and normalized for semantic search workflows.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>03 / Dimensions</span><span>MRL</span></div><div><h3>Use smaller vectors when useful.</h3><p>Supported output dimensions are 128, 256, 512, and 768. See the <a href="matryoshka.html">MRL feature page</a>.</p></div></div>
+            <div class="project-card"><div class="project-meta"><span>04 / Validation</span><span>Parity</span></div><div><h3>Reference-driven checks.</h3><p>Token IDs, dimensions, numerical error, cosine similarity, and provider behavior are checked against Transformers references.</p></div></div>
+          </div>
+
+          <h2 id="notes">Model notes</h2>
+          <ul>
+            <li>The implemented path is text-only; multimodal checkpoint metadata is not currently exposed through Reckoning’s embedding API.</li>
+            <li>The native output dimension is 768.</li>
+            <li>MRL dimensions are validated by the model rather than accepted for arbitrary embedding models.</li>
+            <li>Task prompts can be selected from the checkpoint’s Sentence Transformers prompt metadata.</li>
+            <li>Cross-provider floating-point hashes can differ even when vectors remain within the numerical parity contract.</li>
+          </ul>
+        </article><aside class="toc"><strong>EmbeddingGemma 2</strong><a href="#checkpoints">Checkpoint</a><a href="#notes">Model notes</a></aside></div>
+      </div>
+      <footer class="footer"><span>EmbeddingGemma 2 / Reckoning / OpenJ</span><span><a href="supported-models.html">Supported models</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>

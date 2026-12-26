@@ -1,0 +1,70 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Matryoshka Representation Learning and dimension-aware embeddings in Reckoning.">
+  <title>Matryoshka Embeddings - OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / MRL EMBEDDINGS</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning / Features</span><span>Dimension-aware embeddings</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <div class="eyebrow">Reckoning feature / Embeddings</div>
+          <h1>One model. Several embedding sizes.</h1>
+          <p class="lede">Matryoshka Representation Learning lets a model produce useful lower-dimensional embeddings by using prefixes of its full representation.</p>
+        </header>
+        <div class="article-layout"><article class="article">
+          <h2 id="idea">What is MRL</h2>
+          <p>A Matryoshka-trained model learns representations whose early dimensions remain useful on their own. Applications can trade vector size, memory, and similarity-search cost against retrieval quality without loading a separate model.</p>
+          <h2 id="java">Using an MRL model</h2>
+          <p>Truncation is a model capability, not a generic property of every embedding. Reckoning exposes it through an optional dimension-aware embedding capability, and the model validates its supported dimensions.</p>
+          <pre><code>ModelFetcher fetch = new ModelFetcher("google", "embeddinggemma-2");
+try (AbstractModel model = AutoModelForEmbeddings
+        .newBuilder(fetch).buildLocalEmbeddingModel()) {
+    DimensionAwareEmbedding mrl = model.dimensionAwareEmbedding()
+        .orElseThrow(() -> new IllegalStateException("MRL is not supported"));
+
+    String text = "This is a test document about machine learning";
+    for (int dimensions : new int[] {128, 256, 512, 768}) {
+        float[] vector = mrl.embed(text, dimensions);
+        System.out.printf("dimensions=%d values=%d%n",
+                dimensions, vector.length);
+    }
+}</code></pre>
+          <div class="example-output"><strong>&gt;&gt; returns</strong><br><code>embedding_128 : float[128] = [-0.05249, 0.00063, 0.05469, ...]</code><br><code>embedding_256 : float[256] = [-0.05249, 0.00063, 0.05469, ...]</code><br><code>embedding_512 : float[512] = [-0.05249, 0.00063, 0.05469, ...]</code><br><code>embedding_768 : float[768] = [-0.05249, 0.00063, 0.05469, ...]</code></div>
+          <p>The same model instance and input are used for every request. Each result is a separate normalized vector with the requested number of values; the application does not receive four full vectors and then discard them itself.</p>
+
+          <h2 id="http">HTTP API</h2>
+          <p>The OpenAI-compatible embeddings endpoint uses the standard <code>dimensions</code> request field:</p>
+          <pre><code>POST /embeddings
+
+{
+  "model": "embeddinggemma-2",
+  "input": "This is a test document about machine learning",
+  "dimensions": 256
+}</code></pre>
+          <p>The response contains one embedding object whose <code>embedding</code> array has 256 values. Requests for unsupported dimensions or models without this capability are rejected.</p>
+
+          <p>EmbeddingGemma 2 is Reckoning’s concrete MRL implementation. See its <a href="embeddinggemma2.html">model page</a> for checkpoint details, pooling, parity, and performance notes.</p>
+        </article><aside class="toc"><strong>Matryoshka embeddings</strong><a href="#idea">What is MRL</a><a href="#java">Using an MRL model</a><a href="#http">HTTP API</a></aside></div>
+      </div>
+      <footer class="footer"><span>Matryoshka embeddings / Reckoning / OpenJ</span><span><a href="reckoning.html">Reckoning</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+  <script src="assets/site.js"></script>
+</body>
+</html>

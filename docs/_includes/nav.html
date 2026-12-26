@@ -1,15 +1,6 @@
 <nav class="nav" aria-label="Primary navigation">
   <a class="{% if page.name == 'index.html' %}active{% endif %}" href="index.html">Start here</a>
   <a class="{% if page.name == 'reckoning.html' %}active{% endif %}" href="reckoning.html">Reckoning</a>
-  <details class="nav-group" {% if page.name == 'supported-models.html' or page.name == 'qwen3.html' or page.name == 'spark.html' or page.name == 'nemotron-labs-diffusion.html' %}open{% endif %}>
-    <summary>Supported models <span class="nav-toggle"></span></summary>
-    <a class="nav-section-link {% if page.name == 'supported-models.html' %}active{% endif %}" href="supported-models.html">Overview</a>
-    <a class="nav-child {% if page.name == 'qwen3.html' %}active{% endif %}" href="qwen3.html">Qwen3</a>
-    <a class="nav-child {% if page.name == 'spark.html' %}active{% endif %}" href="spark.html">Spark X2.6</a>
-    <a class="nav-child {% if page.name == 'granite.html' %}active{% endif %}" href="granite.html">Granite</a>
-    <a class="nav-child {% if page.name == 'nemotron-labs-diffusion.html' %}active{% endif %}" href="nemotron-labs-diffusion.html">Nemotron Diffusion</a>
-  </details>
-
   <details class="nav-group" {% if page.name == 'embedded.html' or page.name == 'groovy.html' or page.name == 'bunson.html' %}open{% endif %}>
     <summary>Getting Started <span class="nav-toggle"></span></summary>
     <a class="nav-child {% if page.name == 'embedded.html' %}active{% endif %}" href="embedded.html">Embedded Java</a>
@@ -17,12 +8,25 @@
     <a class="nav-child {% if page.name == 'server.html' %}active{% endif %}" href="server.html">Reckoning Server</a>
   </details>
 
+  <details class="nav-group" {% if page.name == 'supported-models.html' or page.name == 'embeddinggemma2.html' or page.name == 'qwen3.html' or page.name == 'spark.html' or page.name == 'nemotron-labs-diffusion.html' %}open{% endif %}>
+    <summary>Supported models <span class="nav-toggle"></span></summary>
+    <a class="nav-section-link {% if page.name == 'supported-models.html' %}active{% endif %}" href="supported-models.html">Overview</a>
+    <a class="nav-child {% if page.name == 'embeddinggemma2.html' %}active{% endif %}" href="embeddinggemma2.html">EmbeddingGemma 2</a>
+    <a class="nav-child {% if page.name == 'granite.html' %}active{% endif %}" href="granite.html">Granite</a>
+    <a class="nav-child {% if page.name == 'nemotron-labs-diffusion.html' %}active{% endif %}" href="nemotron-labs-diffusion.html">Nemotron Diffusion</a>
+    <a class="nav-child {% if page.name == 'qwen3.html' %}active{% endif %}" href="qwen3.html">Qwen3</a>
+    <a class="nav-child {% if page.name == 'spark.html' %}active{% endif %}" href="spark.html">Spark X2.6</a>
+  </details>
+
   <span class="nav-label">Reckoning Functions</span>
   <a class="{% if page.name == 'classification.html' %}active{% endif %}" href="classification.html">Classification</a>
-  <a class="{% if page.name == 'tool-calls.html' %}active{% endif %}" href="tool-calls.html">Tool Calls</a>
   <a class="{% if page.name == 'deep-research.html' %}active{% endif %}" href="deep-research.html">Deep Research</a>
-  <a class="{% if page.name == 'thinking.html' %}active{% endif %}" href="thinking.html">Thinking</a>
   <a class="{% if page.name == 'lora.html' %}active{% endif %}" href="lora.html">LoRA / PEFT</a>
+  <a class="{% if page.name == 'thinking.html' %}active{% endif %}" href="thinking.html">Thinking</a>
+  <a class="{% if page.name == 'tool-calls.html' %}active{% endif %}" href="tool-calls.html">Tool Calls</a>
+
+  <span class="nav-label">Reckoning Features</span>
+  <a class="nav-child {% if page.name == 'matryoshka.html' %}active{% endif %}" href="matryoshka.html">Matryoshka embeddings</a>
 
   <span class="nav-label">Reckoning Tools</span>
   <a class="{% if page.name == 'grace.html' %}active{% endif %}" href="grace.html">Grace</a>
