@@ -1,0 +1,60 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nanocode is an ultralight terminal agent backed by a local Reckoning model.">
+  <title>Nanocode - OpenJ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  {% include umami.html %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span class="brand-name">OpenJ</span></a>
+      <p>An independent JVM AI lab focused on practical tooling for the Java AI ecosystem.</p>
+      {% include nav.html %}
+      <div class="sidebar-foot">OPENJ / NANOcode</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>OpenJ / Reckoning Tools / Nanocode</span><span>A small agent with useful boundaries</span></div>
+      <div class="page article-page">
+        <header class="article-head">
+          <h1>An ultralight agent for practical work.</h1>
+          <p class="lede">Nanocode is a very small Java terminal agent backed by a running Reckoning model. It gives a local model a focused set of tools without turning the terminal into a magic black box.</p>
+          <div class="button-row"><a class="button" href="https://github.com/edwardcapriolo/reckoning-nanocode">View Nanocode on GitHub ↗</a><a class="button ghost" href="#tools">See the tools</a></div>
+        </header>
+        <div class="article-layout">
+          <article class="article">
+            <h2 id="terminal">A small loop, a useful result</h2>
+            <p>Nanocode connects to Reckoning over the HTTP API, streams the model response, and lets the model request narrowly defined actions. The application stays small enough to understand, run, and adapt.</p>
+            <figure class="browser-capture"><img src="nanocode.png" alt="Nanocode terminal agent connected to a Qwen3 model"><figcaption>Nanocode running against Qwen3-4B-JQ4 through a local Reckoning server.</figcaption></figure>
+
+            <h2 id="tools">Practical tools, not an open-ended shell</h2>
+            <p>The built-in tools cover the work an agent usually needs at the beginning of a task:</p>
+            <ul>
+              <li><code>read</code>, <code>write</code>, and <code>edit</code> for project files.</li>
+              <li><code>glob</code> and <code>grep</code> for finding relevant source.</li>
+              <li><code>web_fetch</code> for public documentation.</li>
+              <li><code>java_sandbox</code> for isolated Java experiments.</li>
+            </ul>
+            <p>Risky shell execution is disabled by default. Tool rounds and result sizes are bounded, so a small local model has room to retry without being allowed to loop forever.</p>
+
+            <h2 id="run">Run it beside Reckoning</h2>
+            <p>Nanocode is deliberately separate from the inference engine. Start a Reckoning HTTP server, fetch and serve a model, then point Nanocode at the server:</p>
+            <pre><code>./reckoning.sh fetch edwardcapriolo Qwen3-4B-JQ4 --endpoint http://localhost:8085
+./reckoning.sh serve edwardcapriolo Qwen3-4B-JQ4 --type GENERATION --endpoint http://localhost:8085
+sh run_qwen3_4b_client.sh</code></pre>
+            <p>That boundary keeps the agent lightweight while letting Reckoning handle model loading, tokenization, generation, and caching.</p>
+          </article>
+          <aside class="toc"><strong>Nanocode</strong><a href="#terminal">The loop</a><a href="#tools">The tools</a><a href="#run">Run it</a></aside>
+        </div>
+      </div>
+      <footer class="footer"><span>Nanocode / OpenJ</span><span><a href="https://github.com/edwardcapriolo/reckoning-nanocode">Source</a> · <a href="index.html">Back to OpenJ</a></span></footer>
+    </main>
+  </div>
+</body>
+</html>

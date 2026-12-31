@@ -31,13 +31,13 @@ layout: null
         <div class="article-layout">
           <article class="article">
             <h2 id="session">The session</h2>
-            <p>We started a local server for the site, asked Chromium to load the actual <code>index.html</code>, and captured the rendered result. The browser did not read a design description. It saw the page as a user sees it.</p>
-            <pre><code>python3 -m http.server 8765 --directory docs
+            <p>Start Jekyll from the repository root so Liquid includes and shared navigation are rendered before Chromium loads the page. Do not serve <code>docs/</code> directly with Python: that exposes raw front matter and <code>{% raw %}{% include %}{% endraw %}</code> tags.</p>
+            <pre><code>./serve-site.sh
 
 chromium --headless --no-sandbox --disable-gpu \
   --window-size=1440,1100 \
   --screenshot=/tmp/openj-index-rendered.png \
-  http://127.0.0.1:8765/index.html</code></pre>
+  http://127.0.0.1:4000/index.html</code></pre>
             <div class="example-output"><strong>&gt;&gt; captured</strong> /tmp/openj-index-rendered.png at 1440 x 1100</div>
 
             <h2 id="capture">What Chromium saw</h2>
